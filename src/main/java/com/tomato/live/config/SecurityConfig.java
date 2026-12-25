@@ -5,6 +5,7 @@ import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -14,6 +15,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -52,7 +54,17 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(
                                 DispatcherType.ERROR
                         ).permitAll()
+                        .requestMatchers("/api/admin/**")
+                        .hasRole("ADMIN")
 
+                        .requestMatchers("/api/restaurant/**")
+                        .hasRole("RESTAURANT")
+
+                        .requestMatchers("/api/rider/**")
+                        .hasRole("RIDER")
+
+                        .requestMatchers("/api/customer/**")
+                        .hasRole("CUSTOMER")
                         .anyRequest().authenticated()
                 )
 
