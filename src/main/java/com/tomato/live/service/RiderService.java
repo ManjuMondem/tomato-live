@@ -164,4 +164,20 @@ public class RiderService {
 
         return "rider:" + riderId + ":location";
     }
+    public double[] getRiderLocation(UUID riderId) {
+
+        String location = redis.opsForValue()
+                .get(locationKey(riderId));
+
+        if (location == null) {
+            return null;
+        }
+
+        String[] coordinates = location.split(",");
+
+        return new double[]{
+                Double.parseDouble(coordinates[0]),
+                Double.parseDouble(coordinates[1])
+        };
+    }
 }

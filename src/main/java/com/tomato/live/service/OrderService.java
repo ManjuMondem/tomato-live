@@ -389,4 +389,37 @@ public class OrderService {
 
         return order;
     }
+    public OrderResponse getOrderById(
+            String email, UUID orderId) {
+
+        var user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED));
+
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Order not found"));
+
+        boolean allowed = switch (user.getRole().name()) {
+            case "CUSTOMER" ->
+                    user.getId().equals(order.getCustomerId());
+
+            case "RESTAURANT" ->
+                    user.getId().equals(order.getRestaurantId());
+
+            case "RIDER" ->
+                    user.getId().equals(order.getRiderId());
+
+            case "ADMIN" -> true;
+
+            default -> false;
+        };
+
+        if (!allowed) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Access denied");
+        }
+
+        return toResponse(order);
+    }
 }

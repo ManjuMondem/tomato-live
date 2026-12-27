@@ -67,6 +67,27 @@ public class SecurityConfig {
                         .hasRole("CUSTOMER")
                         .requestMatchers(HttpMethod.POST,
                                 "/api/payments/webhook").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/orders")
+                        .hasRole("CUSTOMER")
+
+                        .requestMatchers(HttpMethod.GET, "/api/orders")
+                        .hasRole("CUSTOMER")
+
+                        .requestMatchers(HttpMethod.POST, "/api/orders/*/status")
+                        .hasAnyRole("CUSTOMER", "RESTAURANT", "RIDER")
+
+                        .requestMatchers("/api/riders/**")
+                        .hasRole("RIDER")
+
+                        .requestMatchers(HttpMethod.GET, "/api/orders/*/track")
+                        .hasRole("CUSTOMER")
+
+                        .requestMatchers(HttpMethod.GET, "/api/orders/*")
+                        .hasAnyRole("CUSTOMER", "RESTAURANT", "RIDER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/eval/actors")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/support/ask")
+                        .hasRole("CUSTOMER")
                         .anyRequest().authenticated()
                 )
 

@@ -11,9 +11,13 @@ import org.springframework.web.server.ResponseStatusException;
 import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/api/rider/offers")
+@RequestMapping({
+        "/api/rider/offers",
+        "/api/riders/{id}/offers"
+})
 public class DispatchOfferController {
 
     private final DispatchService dispatchService;
@@ -28,34 +32,44 @@ public class DispatchOfferController {
     }
 
     @GetMapping
-    public List<DispatchOfferResponse> getOffers(
-            Principal principal) {
+    public Map<String, List<DispatchOfferResponse>> getOffers(
+            Principal principal,
+            @PathVariable(value = "id", required = false) UUID id) {
 
-        return dispatchService.getPendingOffers(
-                getRiderId(principal)
+        UUID riderId = getRiderId(principal);
+
+        validateRider(id, riderId);
+
+        return Map.of(
+                "offers",
+                dispatchService.getPendingOffers(riderId)
         );
     }
 
     @PostMapping("/{offerId}/accept")
     public DispatchOfferResponse acceptOffer(
             Principal principal,
+            @PathVariable(value = "id", required = false) UUID id,
             @PathVariable UUID offerId) {
 
-        return dispatchService.acceptOffer(
-                getRiderId(principal),
-                offerId
-        );
+        UUID riderId = getRiderId(principal);
+
+        validateRider(id, riderId);
+
+        return dispatchService.acceptOffer(riderId, offerId);
     }
 
     @PostMapping("/{offerId}/reject")
     public DispatchOfferResponse rejectOffer(
             Principal principal,
+            @PathVariable(value = "id", required = false) UUID id,
             @PathVariable UUID offerId) {
 
-        return dispatchService.rejectOffer(
-                getRiderId(principal),
-                offerId
-        );
+        UUID riderId = getRiderId(principal);
+
+        validateRider(id, riderId);
+
+        return dispatchService.rejectOffer(riderId, offerId);
     }
 
     private UUID getRiderId(Principal principal) {
@@ -68,5 +82,14 @@ public class DispatchOfferController {
                                 "Rider not found"
                         ))
                 .getId();
+    }
+    private void validateRider(UUID id, UUID riderId) {
+
+        if (id != null && !id.equals(riderId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Access denied"
+            );
+        }
     }
 }
