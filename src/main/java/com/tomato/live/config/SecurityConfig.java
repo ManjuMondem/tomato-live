@@ -65,6 +65,8 @@ public class SecurityConfig {
 
                         .requestMatchers("/api/customer/**")
                         .hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/payments/webhook").permitAll()
                         .anyRequest().authenticated()
                 )
 
