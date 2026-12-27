@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Pattern;
 public record OrderStatusRequest(
 
         @NotBlank
-        @Pattern(regexp = "ACCEPTED|READY|CANCELLED")
+        @Pattern(regexp = "ACCEPTED|READY|CANCELLED|PICKED_UP|DELIVERED")
         String status
 
 ) {
