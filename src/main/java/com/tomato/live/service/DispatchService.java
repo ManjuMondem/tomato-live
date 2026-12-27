@@ -196,7 +196,7 @@ public class DispatchService {
         offer.setCreatedAt(Instant.now());
         offer.setExpiresAt(
                 Instant.now().plusSeconds(300
-        );
+        ));
 
         offerRepository.save(offer);
 
